@@ -5,11 +5,14 @@ description = "Convert ArcGIS FeatureServer to static Iceberg REST catalog"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
+    "fastavro>=1.12.1",
+    "geoparquet-io",
     "httpx>=0.25.0",
     "pyarrow>=14.0.0",
+    "pyiceberg>=0.10.0",
 ]
 
-# Note: geoparquet-io with `gpio convert arcgis` command required
+# Note: geoparquet-io with `gpio extract arcgis` command required
 # For development, install from local:
 #   uv add /path/to/geoparquet-io
 # Once released to PyPI with arcgis support:
@@ -17,6 +20,7 @@ dependencies = [
 
 [project.scripts]
 arcgis-to-iceberg = "arcgis_to_iceberg:main"
+sdi = "sdi:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -24,7 +28,7 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["."]
-only-include = ["arcgis_to_iceberg.py", "iceberg_catalog.py"]
+only-include = ["arcgis_to_iceberg.py", "iceberg_catalog.py", "sdi_catalog.py", "sdi.py"]
 
 [tool.ruff]
 line-length = 100
@@ -32,3 +36,6 @@ target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "C4", "UP"]
+
+[tool.uv.sources]
+geoparquet-io = { path = "../geoparquet-io" }

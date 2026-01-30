@@ -31,6 +31,7 @@ from pathlib import Path
 import httpx
 
 from iceberg_catalog import (
+    add_iceberg_field_ids,
     generate_static_catalog,
     parquet_to_iceberg_table,
 )
@@ -133,7 +134,7 @@ def convert_layer(
     Returns:
         True if successful, False otherwise
     """
-    cmd = ["gpio", "convert", "arcgis", layer_url, str(output_path)]
+    cmd = ["gpio", "extract", "arcgis", layer_url, str(output_path)]
 
     if token:
         cmd.extend(["--token", token])
@@ -283,6 +284,8 @@ Examples:
     iceberg_tables = []
     for file_info in converted_files:
         try:
+            # Add Iceberg field IDs to parquet file (required for DuckDB compatibility)
+            add_iceberg_field_ids(file_info["path"])
             table = parquet_to_iceberg_table(
                 file_info["path"],
                 table_name=file_info["name"],
